@@ -21,8 +21,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
+function isNonNegativeFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
 function isMilestoneStatus(value: unknown): value is MilestoneStatus {
@@ -32,8 +32,8 @@ function isMilestoneStatus(value: unknown): value is MilestoneStatus {
 function isHorizonGoal(value: unknown): value is HorizonGoal {
   return (
     isRecord(value) &&
-    isFiniteNumber(value.units) &&
-    isFiniteNumber(value.manualMrr) &&
+    isNonNegativeFiniteNumber(value.units) &&
+    isNonNegativeFiniteNumber(value.manualMrr) &&
     typeof value.milestone === "string" &&
     isMilestoneStatus(value.status)
   );
@@ -48,12 +48,12 @@ function isProduct(value: unknown): value is Product {
     typeof value.description !== "string" ||
     typeof value.unitLabel !== "string" ||
     (value.revenueMode !== "calculated" && value.revenueMode !== "manual") ||
-    !isFiniteNumber(value.monthlyPrice) ||
-    !isFiniteNumber(value.oneTimeFee) ||
+    !isNonNegativeFiniteNumber(value.monthlyPrice) ||
+    !isNonNegativeFiniteNumber(value.oneTimeFee) ||
     !isRecord(slider) ||
-    !isFiniteNumber(slider.min) ||
-    !isFiniteNumber(slider.max) ||
-    !isFiniteNumber(slider.step) ||
+    !isNonNegativeFiniteNumber(slider.min) ||
+    !isNonNegativeFiniteNumber(slider.max) ||
+    !isNonNegativeFiniteNumber(slider.step) ||
     !isRecord(goals)
   ) {
     return false;

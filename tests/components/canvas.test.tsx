@@ -62,4 +62,14 @@ describe("Canvas page", () => {
       screen.getByRole("button", { name: /export canvas pdf/i }),
     ).toBeInTheDocument();
   });
+
+  it("uses an A3 landscape one-page print target with readable body text", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "components/canvas/canvas.module.css"),
+      "utf8",
+    );
+
+    expect(css).toMatch(/@page canvas\s*\{[^}]*size:\s*A3 landscape/i);
+    expect(css).toMatch(/\.block li,[\s\S]*?\.value li\s*\{[^}]*font-size:\s*7\.5pt/);
+  });
 });

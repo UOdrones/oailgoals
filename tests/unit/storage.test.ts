@@ -44,6 +44,16 @@ describe("planner storage", () => {
     expect(loadPlannerState(storageWithMissingProducts)).toEqual(DEFAULT_STATE);
   });
 
+  it("returns the default state for three otherwise-valid products with a duplicate known ID", () => {
+    const productsWithDuplicateKnownId = structuredClone(DEFAULT_STATE.products);
+    productsWithDuplicateKnownId[2].id = "operra";
+    const storageWithDuplicateProductIds = readableStorage(
+      JSON.stringify({ ...DEFAULT_STATE, products: productsWithDuplicateKnownId }),
+    );
+
+    expect(loadPlannerState(storageWithDuplicateProductIds)).toEqual(DEFAULT_STATE);
+  });
+
   it("returns the default state for three products with duplicate and unknown IDs", () => {
     const productsWithInvalidIds = DEFAULT_STATE.products.map((product, index) => ({
       ...product,
@@ -54,6 +64,21 @@ describe("planner storage", () => {
     );
 
     expect(loadPlannerState(storageWithInvalidProductIds)).toEqual(DEFAULT_STATE);
+  });
+
+  it.each([
+    ["monthly price", (state: typeof DEFAULT_STATE) => { state.products[0].monthlyPrice = -0.01; }],
+    ["one-time fee", (state: typeof DEFAULT_STATE) => { state.products[0].oneTimeFee = -0.01; }],
+    ["unit target", (state: typeof DEFAULT_STATE) => { state.products[0].goals[3].units = -0.01; }],
+    ["manual MRR", (state: typeof DEFAULT_STATE) => { state.products[0].goals[3].manualMrr = -0.01; }],
+    ["slider minimum", (state: typeof DEFAULT_STATE) => { state.products[0].slider.min = -0.01; }],
+    ["slider maximum", (state: typeof DEFAULT_STATE) => { state.products[0].slider.max = -0.01; }],
+    ["slider step", (state: typeof DEFAULT_STATE) => { state.products[0].slider.step = -0.01; }],
+  ])("returns the default state for a negative %s", (_label, mutate) => {
+    const savedState = structuredClone(DEFAULT_STATE);
+    mutate(savedState);
+
+    expect(loadPlannerState(readableStorage(JSON.stringify(savedState)))).toEqual(DEFAULT_STATE);
   });
 
   it("returns the default state when a product is missing required fields and goals", () => {

@@ -57,6 +57,33 @@ describe("Planner", () => {
     expect(within(summary).getByText("$1,200", { selector: "[data-total='one-time']" })).toBeInTheDocument();
   });
 
+  it("accepts cents and preserves decimal projections in calculated and manual modes", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    const monthlyPrice = screen.getByLabelText("Edge Operator monthly price");
+    const oneTimeFee = screen.getByLabelText("Edge Operator one-time fee");
+    expect(monthlyPrice).toHaveAttribute("step", "0.01");
+    expect(oneTimeFee).toHaveAttribute("step", "0.01");
+
+    fireEvent.change(monthlyPrice, { target: { value: "0.50" } });
+    fireEvent.change(oneTimeFee, { target: { value: "12.34" } });
+    fireEvent.change(screen.getByLabelText("Edge Operator 3 month sites target"), {
+      target: { value: "1" },
+    });
+    expect(screen.getByText("$0.50", { selector: "[data-total='mrr']" })).toBeInTheDocument();
+    expect(screen.getByText("$12.34", { selector: "[data-total='one-time']" })).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("Edge Operator revenue mode"), "manual");
+    const manualMrr = screen.getByLabelText("Edge Operator 3 month manual MRR");
+    expect(manualMrr).toHaveAttribute("step", "0.01");
+    fireEvent.change(manualMrr, { target: { value: "12.34" } });
+    expect(screen.getByText("$12.34", { selector: "[data-total='mrr']" })).toBeInTheDocument();
+    expect(screen.getByText("$148.08", { selector: "[data-total='arr']" })).toBeInTheDocument();
+    expect(screen.getByLabelText("OAIL plan print report")).toHaveTextContent("$12.34");
+    expect(screen.getByLabelText("OAIL plan print report")).toHaveTextContent("$148.08");
+  });
+
   it("edits product identity, custom unit labels, and slider settings accessibly", async () => {
     const user = userEvent.setup();
     render(<Planner />);
@@ -242,6 +269,38 @@ describe("Planner", () => {
         JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}").products[0].monthlyPrice,
       ).toBe(99);
     });
+  });
+
+  it("shows Saving locally before the latest edit becomes Saved locally", async () => {
+    render(<Planner />);
+    await screen.findByText("Saved locally");
+
+    fireEvent.change(screen.getByLabelText("Edge Operator monthly price"), {
+      target: { value: "12.34" },
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent("Saving locally");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Saved locally"));
+    expect(
+      JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}").products[0].monthlyPrice,
+    ).toBe(12.34);
+  });
+
+  it("does not let a reset status mask an edit made during the save debounce", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<Planner />);
+    await screen.findByText("Saved locally");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset plan" }));
+    fireEvent.change(screen.getByLabelText("Edge Operator monthly price"), {
+      target: { value: "0.50" },
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent("Saving locally");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Saved locally"));
+    expect(
+      JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}").products[0].monthlyPrice,
+    ).toBe(0.5);
   });
 
   it("requires confirmation before resetting the current release defaults", async () => {

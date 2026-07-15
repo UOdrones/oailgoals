@@ -195,14 +195,19 @@ export function Planner() {
   useEffect(() => {
     if (!hydrated) return;
 
-    try {
-      savePlannerState(window.localStorage, state);
-      const nextStatus = resetPending.current ? "Plan reset" : "Saved locally";
-      resetPending.current = false;
-      queueMicrotask(() => setSaveStatus(nextStatus));
-    } catch {
-      queueMicrotask(() => setSaveStatus("Unable to save locally"));
-    }
+    const isReset = resetPending.current;
+    if (isReset) resetPending.current = false;
+    setSaveStatus(isReset ? "Plan reset" : "Saving locally");
+    const saveTimer = window.setTimeout(() => {
+      try {
+        savePlannerState(window.localStorage, state);
+        setSaveStatus(isReset ? "Plan reset" : "Saved locally");
+      } catch {
+        setSaveStatus("Unable to save locally");
+      }
+    }, 75);
+
+    return () => window.clearTimeout(saveTimer);
   }, [hydrated, state]);
 
   const resetPlan = () => {

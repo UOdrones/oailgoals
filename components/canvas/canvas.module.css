@@ -218,8 +218,8 @@
 }
 
 @page canvas {
-  size: landscape;
-  margin: 8mm;
+  size: A3 landscape;
+  margin: 10mm;
 }
 
 @media print {
@@ -240,11 +240,11 @@
 
   .eyebrow {
     color: #005f88;
-    font-size: 6pt;
+    font-size: 8pt;
   }
 
   .intro h1 {
-    font-size: 21pt;
+    font-size: 28pt;
     max-width: none;
   }
 
@@ -254,8 +254,8 @@
 
   .lede {
     color: #222;
-    font-size: 7pt;
-    max-width: 70mm;
+    font-size: 9pt;
+    max-width: 105mm;
   }
 
   .grid {
@@ -265,7 +265,7 @@
       "costs costs costs revenue revenue";
     grid-template-columns: repeat(5, minmax(0, 1fr));
     grid-template-rows: 1fr 1fr auto;
-    height: 157mm;
+    height: 242mm;
     max-width: none;
     padding: 0;
   }
@@ -279,32 +279,32 @@
     border-color: #555;
     color: #000;
     overflow: hidden;
-    padding: 2.4mm 2.2mm;
+    padding: 3.2mm 3mm;
   }
 
   .block::before {
     color: #005f88;
-    font-size: 5pt;
-    margin-bottom: 1mm;
+    font-size: 7pt;
+    margin-bottom: 1.4mm;
   }
 
   .block h2,
   .value h2 {
     color: #000;
-    font-size: 7.2pt;
-    margin-bottom: 1.5mm;
+    font-size: 10pt;
+    margin-bottom: 2mm;
   }
 
   .block ul {
-    gap: 0.9mm;
+    gap: 1.25mm;
   }
 
   .block li,
   .value li {
     color: #111;
-    font-size: 5.4pt;
-    line-height: 1.24;
-    padding-left: 2mm;
+    font-size: 7.5pt;
+    line-height: 1.28;
+    padding-left: 2.5mm;
   }
 
   .block li::before,
@@ -317,7 +317,7 @@
   .printNote {
     color: #333;
     display: block;
-    font-size: 5.5pt;
-    margin: 2mm 0 0;
+    font-size: 7.5pt;
+    margin: 2.5mm 0 0;
   }
 }

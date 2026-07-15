@@ -23,6 +23,26 @@ describe("revenue projections", () => {
     expect(projectProduct(product, 6).arr).toBe(504000);
   });
 
+  it("preserves decimal calculated, manual, and one-time revenue", () => {
+    const calculated = structuredClone(DEFAULT_STATE.products[0]);
+    calculated.monthlyPrice = 0.5;
+    calculated.oneTimeFee = 12.34;
+    calculated.goals[3].units = 2;
+    expect(projectProduct(calculated, 3)).toEqual({
+      mrr: 1,
+      arr: 12,
+      oneTimeRevenue: 24.68,
+    });
+
+    calculated.revenueMode = "manual";
+    calculated.goals[3].manualMrr = 12.34;
+    expect(projectProduct(calculated, 3)).toEqual({
+      mrr: 12.34,
+      arr: 148.07999999999998,
+      oneTimeRevenue: 24.68,
+    });
+  });
+
   it("sums portfolio projections", () => {
     const products = structuredClone(DEFAULT_STATE.products);
     products[0].revenueMode = "manual";

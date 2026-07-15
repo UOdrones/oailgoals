@@ -4,6 +4,9 @@ test("root redirects and canvas links to planner", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/canvas$/);
   await expect(page.getByRole("heading", { name: /one platform/i })).toBeVisible();
+  const iconHref = await page.locator('link[rel~="icon"]').first().getAttribute("href");
+  expect(iconHref).toBeTruthy();
+  expect((await page.request.get(new URL(iconHref!, page.url()).toString())).ok()).toBe(true);
   await page.getByRole("link", { name: /planner/i }).click();
   await expect(page).toHaveURL(/\/planner$/);
 });
@@ -64,4 +67,36 @@ test("mobile routes have no horizontal page overflow", async ({ page }) => {
     );
     expect(overflow).toBe(false);
   }
+});
+
+test("both routes expose their dedicated non-interactive print views", async ({ page }) => {
+  await page.goto("/canvas");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { name: "Value Proposition" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export canvas PDF" })).toBeHidden();
+  await expect(page.getByText(/Source: OAIL Goals strategy design/i)).toBeVisible();
+
+  await page.goto("/planner");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByLabel("OAIL plan print report")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Executive summary" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All-horizon revenue projections" })).toBeVisible();
+  await expect(page.getByLabel("OAIL plan print report").locator("input, select, textarea, button")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Reset plan" })).toBeHidden();
+});
+
+test("Chromium generates a one-page Canvas PDF and a populated Planner PDF", async ({
+  browserName,
+  page,
+}, testInfo) => {
+  test.skip(browserName !== "chromium" || testInfo.project.name !== "desktop");
+
+  await page.goto("/canvas");
+  const canvasPdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  const canvasPageCount = canvasPdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length ?? 0;
+  expect(canvasPageCount).toBe(1);
+
+  await page.goto("/planner");
+  const plannerPdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  expect(plannerPdf.byteLength).toBeGreaterThan(20_000);
 });

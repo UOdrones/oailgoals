@@ -113,6 +113,7 @@ export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps
           <input
             type="number"
             min="0"
+            step="0.01"
             value={product.monthlyPrice}
             onChange={(event) => updateNumber("monthlyPrice", event.target.value)}
             aria-label={`${label} monthly price`}
@@ -123,6 +124,7 @@ export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps
           <input
             type="number"
             min="0"
+            step="0.01"
             value={product.oneTimeFee}
             onChange={(event) => updateNumber("oneTimeFee", event.target.value)}
             aria-label={`${label} one-time fee`}
@@ -194,6 +196,7 @@ export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps
             <input
               type="number"
               min="0"
+              step="0.01"
               value={goal.manualMrr}
               onChange={(event) => dispatch({
                 type: "update-goal",
