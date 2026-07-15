@@ -3,6 +3,7 @@
     linear-gradient(115deg, rgb(0 134 191 / 8%), transparent 38rem),
     var(--ink);
   min-height: 100vh;
+  page: planner;
 }
 
 .headerAction,
@@ -313,6 +314,8 @@
   text-transform: uppercase;
 }
 
+.printReport { display: none; }
+
 @media (max-width: 760px) {
   .intro {
     display: block;
@@ -355,22 +358,192 @@
   .manualMrr { grid-column: 1; }
 
   .product { gap: 1.25rem; }
-  .projectionTable { overflow-x: auto; }
-  .projectionRow, .portfolioTotal { grid-template-columns: minmax(8rem, 1.4fr) repeat(3, minmax(6rem, 1fr)); min-width: 31rem; }
+  .projectionTable { overflow: visible; }
+  .projectionRow,
+  .portfolioTotal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .projectionRow > :first-child,
+  .portfolioTotal > :first-child { grid-column: 1 / -1; }
+  .projectionRow > span:not(:first-child),
+  .portfolioTotal > span { text-align: left; }
+  .projectionLabels > :first-child { display: none; }
   .sliderSettings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .milestoneName { padding-top: 0; }
   .disclaimer { padding: 0 1.25rem 2rem; }
 }
 
+@page planner {
+  size: portrait;
+  margin: 10mm;
+}
+
 @media print {
+  .intro,
+  .workspace,
+  .disclaimer,
   .headerAction,
   .saveLine,
-  .horizons { display: none; }
+  .horizons { display: none !important; }
 
-  .page { background: #fff; color: #000; }
-  .intro { padding-top: 1rem; }
-  .product input, .product select, .product textarea, .roadmap select, .roadmap textarea {
-    border-color: #aaa;
+  .page {
+    background: #fff;
     color: #000;
+    min-height: 0;
+  }
+
+  .printReport {
+    color: #111;
+    display: block;
+    font-size: 8pt;
+    line-height: 1.35;
+  }
+
+  .printHeader {
+    align-items: end;
+    border-bottom: 1.5pt solid #0086bf;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5mm;
+    padding-bottom: 3mm;
+  }
+
+  .printHeader p {
+    color: #006c9b;
+    font-size: 6.5pt;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    margin: 0 0 1mm;
+  }
+
+  .printHeader h1 {
+    color: #006c9b;
+    font-family: var(--font-display), sans-serif;
+    font-size: 22pt;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .printHeader time { color: #333; font-size: 7pt; }
+
+  .printReport h2,
+  .printReport h3 {
+    color: #006c9b;
+    font-family: var(--font-display), sans-serif;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .printReport h2 {
+    border-bottom: 0.75pt solid #0086bf;
+    font-size: 12pt;
+    margin: 0 0 2.5mm;
+    padding-bottom: 1.2mm;
+  }
+
+  .printReport h3 { font-size: 9pt; margin: 0; }
+
+  .printSummary,
+  .printSection,
+  .printProduct,
+  .printHorizonGroup,
+  .printReport tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .printSummary {
+    border: 0.75pt solid #0086bf;
+    margin-bottom: 5mm;
+    padding: 3mm;
+  }
+
+  .printSummary > p { margin: 0 0 3mm; }
+  .printSummary > p span { color: #333; white-space: nowrap; }
+
+  .printSummary dl,
+  .printAssumptions,
+  .printProduct dl {
+    display: grid;
+    gap: 2mm;
+    margin: 0;
+  }
+
+  .printSummary dl { grid-template-columns: repeat(3, 1fr); }
+  .printSummary dl div { border-left: 1.5pt solid #0086bf; padding-left: 2mm; }
+
+  .printReport dt {
+    color: #444;
+    font-size: 6pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .printReport dd { font-weight: 700; margin: 0.5mm 0 0; }
+  .printSummary dd { font-size: 11pt; }
+
+  .printSection { margin-bottom: 5mm; }
+
+  .printReport table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .printReport thead { display: table-header-group; }
+
+  .printReport th,
+  .printReport td {
+    border-bottom: 0.5pt solid #8ba8b4;
+    overflow-wrap: anywhere;
+    padding: 1.4mm 1.2mm;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .printReport thead th {
+    border-bottom: 1pt solid #0086bf;
+    color: #006c9b;
+    font-size: 6.25pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .printReport tbody th { color: #006c9b; width: 18mm; }
+  .printReport td:last-child { width: 22mm; }
+
+  .printAssumptions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .printProduct {
+    border-top: 1pt solid #0086bf;
+    padding-top: 2mm;
+  }
+
+  .printProduct > p {
+    color: #333;
+    min-height: 7mm;
+    margin: 1mm 0 2.5mm;
+  }
+
+  .printProduct dl { grid-template-columns: 1fr 1fr; }
+  .printProduct dl div:last-child { grid-column: 1 / -1; }
+
+  .printPortfolioRow {
+    background: #e7f5fb;
+    font-weight: 800;
+  }
+
+  .printDisclaimer {
+    border-top: 1.5pt solid #0086bf;
+    color: #333;
+    font-size: 6.5pt;
+    margin-top: 5mm;
+    padding-top: 2mm;
   }
 }

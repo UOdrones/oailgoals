@@ -3,6 +3,7 @@
     linear-gradient(115deg, rgb(0 134 191 / 7%), transparent 34rem),
     var(--ink);
   min-height: 100vh;
+  page: canvas;
 }
 
 .action {
@@ -216,7 +217,7 @@
   }
 }
 
-@page {
+@page canvas {
   size: landscape;
   margin: 8mm;
 }

@@ -3,15 +3,156 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 
 import { SiteHeader } from "@/components/site-header";
+import { formatCurrency } from "@/lib/format";
+import { projectPortfolio, projectProduct } from "@/lib/planner/calculations";
 import { DEFAULT_STATE } from "@/lib/planner/defaults";
 import { plannerReducer } from "@/lib/planner/reducer";
 import { loadPlannerState, savePlannerState } from "@/lib/planner/storage";
-import { HORIZONS } from "@/lib/planner/types";
+import { HORIZONS, type MilestoneStatus, type PlannerState } from "@/lib/planner/types";
 
 import styles from "./planner.module.css";
 import { ProductEditor } from "./product-editor";
 import { ProjectionSummary } from "./projection-summary";
 import { RoadmapEditor } from "./roadmap-editor";
+
+const ASSUMPTIONS_DISCLAIMER =
+  "Figures are user-configured planning inputs and are not audited forecasts.";
+
+const statusLabel: Record<MilestoneStatus, string> = {
+  "not-started": "Not started",
+  "in-progress": "In progress",
+  achieved: "Achieved",
+  "at-risk": "At risk",
+};
+
+function PlannerPrintReport({ state }: { state: PlannerState }) {
+  const selectedPortfolio = projectPortfolio(state.products, state.selectedHorizon);
+  const selectedCompany = state.companyMilestones[state.selectedHorizon];
+  const horizonProjections = HORIZONS.map((horizon) => ({
+    horizon,
+    products: state.products.map((product) => ({
+      product,
+      projection: projectProduct(product, horizon),
+    })),
+    portfolio: projectPortfolio(state.products, horizon),
+  }));
+  const reportDate = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+
+  return (
+    <section className={styles.printReport} aria-label="OAIL plan print report">
+      <header className={styles.printHeader}>
+        <div>
+          <p>OAIL.AI / EXECUTION TARGETS</p>
+          <h1>OAIL operating plan</h1>
+        </div>
+        <time dateTime={new Date().toISOString().slice(0, 10)}>{reportDate}</time>
+      </header>
+
+      <section className={styles.printSummary} aria-labelledby="print-summary-heading">
+        <h2 id="print-summary-heading">Executive summary</h2>
+        <p>
+          <strong>{state.selectedHorizon}-month focus:</strong>{" "}
+          {selectedCompany.milestone || "No company milestone entered."}
+          {" "}<span>Status: {statusLabel[selectedCompany.status]}.</span>
+        </p>
+        <dl>
+          <div><dt>Portfolio MRR</dt><dd>{formatCurrency(selectedPortfolio.mrr)}</dd></div>
+          <div><dt>Portfolio ARR</dt><dd>{formatCurrency(selectedPortfolio.arr)}</dd></div>
+          <div><dt>One-time revenue</dt><dd>{formatCurrency(selectedPortfolio.oneTimeRevenue)}</dd></div>
+        </dl>
+      </section>
+
+      <section className={styles.printSection}>
+        <h2>Company milestones</h2>
+        <table aria-label="Company milestones">
+          <thead><tr><th>Horizon</th><th>Milestone</th><th>Status</th></tr></thead>
+          <tbody>
+            {HORIZONS.map((horizon) => (
+              <tr key={horizon}>
+                <th scope="row">{horizon} months</th>
+                <td>{state.companyMilestones[horizon].milestone || "—"}</td>
+                <td>{statusLabel[state.companyMilestones[horizon].status]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className={styles.printSection}>
+        <h2>Product milestones and statuses</h2>
+        <table aria-label="Product milestones and statuses">
+          <thead><tr><th>Horizon</th><th>Product</th><th>Milestone</th><th>Status</th></tr></thead>
+          <tbody>
+            {HORIZONS.flatMap((horizon) => state.products.map((product) => (
+              <tr key={`${horizon}-${product.id}`}>
+                <th scope="row">{horizon} months</th>
+                <td>{product.name || "Untitled product"}</td>
+                <td>{product.goals[horizon].milestone || "—"}</td>
+                <td>{statusLabel[product.goals[horizon].status]}</td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className={styles.printSection}>
+        <h2>Product assumptions</h2>
+        <div className={styles.printAssumptions}>
+          {state.products.map((product) => (
+            <section className={styles.printProduct} key={product.id}>
+              <h3>{product.name || "Untitled product"} assumptions</h3>
+              <p>{product.description || "No description entered."}</p>
+              <dl>
+                <div><dt>Mode</dt><dd>{product.revenueMode === "calculated" ? "Calculated from units" : "Manual MRR"}</dd></div>
+                <div><dt>Unit</dt><dd>{product.unitLabel || "Unspecified"}</dd></div>
+                <div><dt>Monthly price</dt><dd>{formatCurrency(product.monthlyPrice)}</dd></div>
+                <div><dt>One-time fee</dt><dd>{formatCurrency(product.oneTimeFee)}</dd></div>
+                <div><dt>Range</dt><dd>{product.slider.min}–{product.slider.max}, step {product.slider.step}</dd></div>
+              </dl>
+            </section>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.printSection}>
+        <h2>All-horizon revenue projections</h2>
+        <table aria-label="All-horizon revenue projections">
+          <thead>
+            <tr><th>Horizon</th><th>Product</th><th>Units</th><th>MRR</th><th>ARR</th><th>One-time</th></tr>
+          </thead>
+          {horizonProjections.map(({ horizon, products, portfolio }) => (
+            <tbody className={styles.printHorizonGroup} key={horizon}>
+              {products.map(({ product, projection }) => (
+                <tr key={product.id}>
+                  <th scope="row">{horizon} months</th>
+                  <td>{product.name || "Untitled product"}</td>
+                  <td>{product.goals[horizon].units} {product.unitLabel}</td>
+                  <td>{formatCurrency(projection.mrr)}</td>
+                  <td>{formatCurrency(projection.arr)}</td>
+                  <td>{formatCurrency(projection.oneTimeRevenue)}</td>
+                </tr>
+              ))}
+              <tr className={styles.printPortfolioRow}>
+                <th scope="row">{horizon} months</th>
+                <td>Portfolio total</td>
+                <td>—</td>
+                <td>{formatCurrency(portfolio.mrr)}</td>
+                <td>{formatCurrency(portfolio.arr)}</td>
+                <td>{formatCurrency(portfolio.oneTimeRevenue)}</td>
+              </tr>
+            </tbody>
+          ))}
+        </table>
+      </section>
+
+      <footer className={styles.printDisclaimer}>{ASSUMPTIONS_DISCLAIMER}</footer>
+    </section>
+  );
+}
 
 export function Planner() {
   const [state, dispatch] = useReducer(plannerReducer, DEFAULT_STATE);
@@ -108,6 +249,7 @@ export function Planner() {
         <RoadmapEditor state={state} horizon={state.selectedHorizon} dispatch={dispatch} />
       </div>
       <p className={styles.disclaimer}>User-configured planning inputs. Figures are not audited forecasts.</p>
+      <PlannerPrintReport state={state} />
     </main>
   );
 }
