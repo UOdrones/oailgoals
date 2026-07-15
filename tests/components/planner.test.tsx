@@ -126,6 +126,74 @@ describe("Planner", () => {
     expect(numeric).toHaveValue(30);
   });
 
+  it("normalizes an above-max target to the greatest valid step below an unaligned maximum", () => {
+    render(<Planner />);
+
+    fireEvent.change(screen.getByLabelText("Edge Operator slider maximum"), {
+      target: { value: "25" },
+    });
+    fireEvent.change(screen.getByLabelText("Edge Operator slider step"), {
+      target: { value: "10" },
+    });
+    const numeric = screen.getByLabelText("Edge Operator 3 month sites target");
+    const range = screen.getByLabelText("Edge Operator 3 month sites target slider");
+    fireEvent.change(numeric, { target: { value: "999" } });
+
+    expect(numeric).toHaveValue(20);
+    expect(range).toHaveValue("20");
+    expect(numeric).not.toHaveValue(25);
+  });
+
+  it("normalizes every horizon when shared slider constraints change", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    await user.click(screen.getByRole("button", { name: "6 months" }));
+    fireEvent.change(screen.getByLabelText("Operra 6 month projects target"), {
+      target: { value: "49" },
+    });
+    await user.click(screen.getByRole("button", { name: "3 months" }));
+    fireEvent.change(screen.getByLabelText("Operra 3 month projects target"), {
+      target: { value: "24" },
+    });
+    fireEvent.change(screen.getByLabelText("Operra slider maximum"), {
+      target: { value: "25" },
+    });
+    fireEvent.change(screen.getByLabelText("Operra slider step"), {
+      target: { value: "10" },
+    });
+
+    expect(screen.getByLabelText("Operra 3 month projects target")).toHaveValue(20);
+    expect(screen.getByLabelText("Operra 3 month projects target slider")).toHaveValue("20");
+
+    await user.click(screen.getByRole("button", { name: "6 months" }));
+    expect(screen.getByLabelText("Operra 6 month projects target")).toHaveValue(20);
+    expect(screen.getByLabelText("Operra 6 month projects target slider")).toHaveValue("20");
+  });
+
+  it("retains exact slider configuration while normalizing targets", async () => {
+    render(<Planner />);
+    await screen.findByText("Saved locally");
+
+    fireEvent.change(screen.getByLabelText("FieldSafe slider minimum"), {
+      target: { value: "3" },
+    });
+    fireEvent.change(screen.getByLabelText("FieldSafe slider maximum"), {
+      target: { value: "25" },
+    });
+    fireEvent.change(screen.getByLabelText("FieldSafe slider step"), {
+      target: { value: "10" },
+    });
+
+    expect(screen.getByLabelText("FieldSafe slider minimum")).toHaveValue(3);
+    expect(screen.getByLabelText("FieldSafe slider maximum")).toHaveValue(25);
+    expect(screen.getByLabelText("FieldSafe slider step")).toHaveValue(10);
+    await waitFor(() => {
+      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
+      expect(stored.products[2].slider).toEqual({ min: 3, max: 25, step: 10 });
+    });
+  });
+
   it("edits product and company roadmap milestones and statuses for the selected horizon", async () => {
     const user = userEvent.setup();
     render(<Planner />);

@@ -125,3 +125,51 @@ exit 0
 ```
 
 Chromium spot checks at 1440x1000 and 390x844 confirmed the numeric target remains aligned beside the range on desktop and stacks cleanly on mobile. Temporary screenshots were removed after inspection.
+
+## Second synchronization review follow-up
+
+### RED
+
+Added three Planner regressions plus an atomic reducer specification before production changes. After correcting the configuration test to wait for hydration before editing, the focused RED command was:
+
+```text
+npm test -- tests/components/planner.test.tsx tests/unit/reducer.test.ts
+Test Files 2 failed (2)
+Tests 3 failed | 18 passed (21)
+```
+
+The failures isolated the review findings:
+
+- With `min=0`, `max=25`, and `step=10`, an above-max entry produced off-step `25` instead of `20`.
+- After a shared constraint edit, the hidden 6-month target remained `49` instead of normalizing to `20`.
+- The proposed atomic `update-slider` reducer action was absent, so the reducer returned no state for that transition.
+
+The exact-configuration guard passed during RED after respecting hydration, confirming that raw `min`, `max`, and `step` values were already preserved and must remain so.
+
+### GREEN
+
+Moved `normalizeUnits` into a shared pure planner module. It now selects a bounded step index anchored at the effective minimum, capped by `floor((max - min) / step)`, so an unaligned maximum can never be returned as an invalid target. Added an atomic reducer action that stores the exact slider configuration and normalizes all four horizon goals in the same transition. Direct numeric and range edits continue to use the same helper.
+
+```text
+npm test -- tests/components/planner.test.tsx tests/unit/reducer.test.ts
+Test Files 2 passed (2)
+Tests 21 passed (21)
+
+npm test
+Test Files 7 passed (7)
+Tests 40 passed (40)
+
+npx tsc --noEmit --incremental false
+exit 0
+
+npm run lint
+exit 0, no findings
+
+npm run build
+Compiled successfully
+TypeScript finished successfully
+/planner statically prerendered
+exit 0
+```
+
+Chromium spot checks at 1440x1000 and 390x844 confirmed no responsive layout regression. Temporary screenshots were removed after inspection.

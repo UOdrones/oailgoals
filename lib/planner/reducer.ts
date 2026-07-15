@@ -1,4 +1,6 @@
 import { DEFAULT_STATE } from "./defaults";
+import { normalizeUnits } from "./normalize-units";
+import { HORIZONS } from "./types";
 import type { Horizon, HorizonGoal, PlannerState, Product } from "./types";
 
 export type PlannerAction =
@@ -13,6 +15,11 @@ export type PlannerAction =
       productId: Product["id"];
       horizon: Horizon;
       patch: Partial<HorizonGoal>;
+    }
+  | {
+      type: "update-slider";
+      productId: Product["id"];
+      slider: Product["slider"];
     }
   | {
       type: "update-company-milestone";
@@ -50,6 +57,23 @@ export function plannerReducer(state: PlannerState, action: PlannerAction): Plan
               }
             : product,
         ),
+      };
+    case "update-slider":
+      return {
+        ...state,
+        products: state.products.map((product) => {
+          if (product.id !== action.productId) return product;
+
+          const goals = HORIZONS.reduce<Product["goals"]>((nextGoals, horizon) => {
+            nextGoals[horizon] = {
+              ...product.goals[horizon],
+              units: normalizeUnits(product.goals[horizon].units, action.slider),
+            };
+            return nextGoals;
+          }, {} as Product["goals"]);
+
+          return { ...product, slider: action.slider, goals };
+        }),
       };
     case "update-company-milestone":
       return {

@@ -1,5 +1,6 @@
 import type { Dispatch } from "react";
 
+import { normalizeUnits } from "@/lib/planner/normalize-units";
 import type { PlannerAction } from "@/lib/planner/reducer";
 import type { Horizon, Product } from "@/lib/planner/types";
 
@@ -15,21 +16,6 @@ export const nonNegative = (raw: string) => {
   const value = Number(raw);
   return Number.isFinite(value) && value >= 0 ? value : 0;
 };
-
-export function normalizeUnits(
-  raw: string | number,
-  slider: Product["slider"],
-) {
-  const min = Math.max(0, slider.min);
-  const max = Math.max(min, slider.max);
-  const step = slider.step > 0 ? slider.step : 1;
-  const parsed = typeof raw === "number" ? raw : Number(raw);
-  const value = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-  const clamped = Math.min(max, Math.max(min, value));
-  const snapped = min + Math.round((clamped - min) / step) * step;
-
-  return Math.min(max, Math.max(min, Number(snapped.toFixed(12))));
-}
 
 export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps) {
   const goal = product.goals[horizon];
@@ -55,12 +41,10 @@ export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps
     raw: string,
   ) => {
     const slider = { ...product.slider, [field]: nonNegative(raw) };
-    updateProduct({ slider });
     dispatch({
-      type: "update-goal",
+      type: "update-slider",
       productId: product.id,
-      horizon,
-      patch: { units: normalizeUnits(goal.units, slider) },
+      slider,
     });
   };
 
