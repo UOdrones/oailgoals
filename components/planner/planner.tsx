@@ -198,16 +198,16 @@ export function Planner() {
     const isReset = resetPending.current;
     if (isReset) resetPending.current = false;
     setSaveStatus(isReset ? "Plan reset" : "Saving locally");
-    const saveTimer = window.setTimeout(() => {
-      try {
-        savePlannerState(window.localStorage, state);
+    try {
+      savePlannerState(window.localStorage, state);
+      const saveTimer = window.setTimeout(() => {
         setSaveStatus(isReset ? "Plan reset" : "Saved locally");
-      } catch {
-        setSaveStatus("Unable to save locally");
-      }
-    }, 75);
+      }, 75);
 
-    return () => window.clearTimeout(saveTimer);
+      return () => window.clearTimeout(saveTimer);
+    } catch {
+      setSaveStatus("Unable to save locally");
+    }
   }, [hydrated, state]);
 
   const resetPlan = () => {

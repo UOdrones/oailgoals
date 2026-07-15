@@ -50,7 +50,7 @@ describe("PDF export actions", () => {
     );
 
     expect(canvasCss).toMatch(/\.page\s*\{[^}]*page:\s*canvas/);
-    expect(canvasCss).toMatch(/@page canvas\s*\{[^}]*size:\s*landscape/);
+    expect(canvasCss).toMatch(/@page canvas\s*\{[^}]*size:\s*A3\s+landscape/);
     expect(plannerCss).toMatch(/\.page\s*\{[^}]*page:\s*planner/);
     expect(plannerCss).toMatch(/@page planner\s*\{[^}]*size:\s*portrait/);
   });
