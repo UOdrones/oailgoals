@@ -1,4 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -27,6 +29,18 @@ describe("Canvas page", () => {
         screen.getByRole("heading", { name: heading }),
       ).toBeInTheDocument();
     }
+  });
+
+  it("uses high-contrast ink text on OAIL blue surfaces", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "components/canvas/canvas.module.css"),
+      "utf8",
+    );
+
+    expect(css).toMatch(/\.action\s*\{[^}]*color:\s*var\(--ink\)/s);
+    expect(css).toMatch(
+      /\.value::before,\s*\.value li,\s*\.value h2\s*\{[^}]*color:\s*var\(--ink\)/s,
+    );
   });
 
   it("names the three OAIL products", () => {

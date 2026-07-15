@@ -8,7 +8,7 @@
 .action {
   background: var(--blue);
   border: 1px solid var(--blue);
-  color: var(--white);
+  color: var(--ink);
   cursor: pointer;
   font-size: 0.7rem;
   font-weight: 800;
@@ -19,6 +19,7 @@
 
 .action:hover {
   background: transparent;
+  color: var(--white);
 }
 
 .intro {
@@ -146,7 +147,7 @@
 .value::before,
 .value li,
 .value h2 {
-  color: var(--white);
+  color: var(--ink);
 }
 
 .value li::before {
