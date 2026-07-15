@@ -7,6 +7,11 @@ OAIL Goals is a public strategy site with two intentionally separate views:
 
 The views share navigation and branding, but each has its own browser print layout. The visual source is the Canva design **OAIL Brand Kit - Official**.
 
+## Live release
+
+- Production: [https://oailgoals.vercel.app](https://oailgoals.vercel.app)
+- Source: [https://github.com/UOdrones/oailgoals](https://github.com/UOdrones/oailgoals)
+
 ## Local setup
 
 Use a current Node.js LTS release and npm.
