@@ -16,6 +16,21 @@ export const nonNegative = (raw: string) => {
   return Number.isFinite(value) && value >= 0 ? value : 0;
 };
 
+export function normalizeUnits(
+  raw: string | number,
+  slider: Product["slider"],
+) {
+  const min = Math.max(0, slider.min);
+  const max = Math.max(min, slider.max);
+  const step = slider.step > 0 ? slider.step : 1;
+  const parsed = typeof raw === "number" ? raw : Number(raw);
+  const value = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  const clamped = Math.min(max, Math.max(min, value));
+  const snapped = min + Math.round((clamped - min) / step) * step;
+
+  return Math.min(max, Math.max(min, Number(snapped.toFixed(12))));
+}
+
 export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps) {
   const goal = product.goals[horizon];
   const label = {
@@ -38,8 +53,22 @@ export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps
   const updateSlider = (
     field: keyof Product["slider"],
     raw: string,
-  ) => updateProduct({
-    slider: { ...product.slider, [field]: nonNegative(raw) },
+  ) => {
+    const slider = { ...product.slider, [field]: nonNegative(raw) };
+    updateProduct({ slider });
+    dispatch({
+      type: "update-goal",
+      productId: product.id,
+      horizon,
+      patch: { units: normalizeUnits(goal.units, slider) },
+    });
+  };
+
+  const updateUnits = (raw: string) => dispatch({
+    type: "update-goal",
+    productId: product.id,
+    horizon,
+    patch: { units: normalizeUnits(raw, product.slider) },
   });
 
   const targetMax = Math.max(product.slider.min, product.slider.max);
@@ -159,26 +188,18 @@ export function ProductEditor({ product, horizon, dispatch }: ProductEditorProps
             max={targetMax}
             step={rangeStep}
             value={goal.units}
-            onChange={(event) => dispatch({
-              type: "update-goal",
-              productId: product.id,
-              horizon,
-              patch: { units: nonNegative(event.target.value) },
-            })}
+            onChange={(event) => updateUnits(event.target.value)}
             aria-label={`${targetLabel} slider`}
           />
           <label>
             <span>{product.unitLabel} target</span>
             <input
               type="number"
-              min="0"
+              min={product.slider.min}
+              max={targetMax}
+              step={rangeStep}
               value={goal.units}
-              onChange={(event) => dispatch({
-                type: "update-goal",
-                productId: product.id,
-                horizon,
-                patch: { units: nonNegative(event.target.value) },
-              })}
+              onChange={(event) => updateUnits(event.target.value)}
               aria-label={targetLabel}
             />
           </label>

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -80,6 +80,50 @@ describe("Planner", () => {
     expect(range).toHaveAttribute("max", "10");
     expect(range).toHaveAttribute("step", "2");
     expect(screen.getByLabelText("FieldSafe 3 month crews target")).toBeInTheDocument();
+  });
+
+  it("raises both target controls to the effective minimum when maximum is lower", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    await user.clear(screen.getByLabelText("FieldSafe slider minimum"));
+    await user.type(screen.getByLabelText("FieldSafe slider minimum"), "10");
+    await user.clear(screen.getByLabelText("FieldSafe slider maximum"));
+    await user.type(screen.getByLabelText("FieldSafe slider maximum"), "5");
+
+    const range = screen.getByLabelText("FieldSafe 3 month users target slider");
+    const numeric = screen.getByLabelText("FieldSafe 3 month users target");
+    expect(range).toHaveValue("10");
+    expect(numeric).toHaveValue(10);
+    expect(numeric).toHaveAttribute("min", "10");
+    expect(numeric).toHaveAttribute("max", "10");
+    expect(numeric).toHaveAttribute("step", "10");
+  });
+
+  it("clamps a numeric target above the effective maximum for both controls", () => {
+    render(<Planner />);
+
+    const numeric = screen.getByLabelText("Edge Operator 3 month sites target");
+    fireEvent.change(numeric, { target: { value: "999" } });
+
+    expect(numeric).toHaveValue(250);
+    expect(screen.getByLabelText("Edge Operator 3 month sites target slider")).toHaveValue("250");
+  });
+
+  it("normalizes off-step target changes consistently across numeric and range controls", () => {
+    render(<Planner />);
+
+    const numeric = screen.getByLabelText("Operra 3 month projects target");
+    const range = screen.getByLabelText("Operra 3 month projects target slider");
+    fireEvent.change(screen.getByLabelText("Operra slider step"), { target: { value: "10" } });
+
+    fireEvent.change(numeric, { target: { value: "14" } });
+    expect(numeric).toHaveValue(10);
+    expect(range).toHaveValue("10");
+
+    fireEvent.change(range, { target: { value: "26" } });
+    expect(range).toHaveValue("30");
+    expect(numeric).toHaveValue(30);
   });
 
   it("edits product and company roadmap milestones and statuses for the selected horizon", async () => {

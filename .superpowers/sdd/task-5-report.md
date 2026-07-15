@@ -79,3 +79,49 @@ Visual QA used Chromium screenshots at 1440x1000 and 390x844. Desktop retained a
 
 - Standard typecheck initially identified two pre-existing dot-all (`/s`) regex flags in `tests/components/canvas.test.tsx` that were incompatible with the repository's ES2017 target. Replacing those flags with equivalent ES2017-compatible regexes preserved the assertions; the focused Canvas test and standard typecheck both pass. The TypeScript target was not changed.
 - Next.js reports a pre-existing multiple-lockfile workspace-root warning during build/start; it does not prevent a successful build or route generation.
+
+## Synchronization finding follow-up
+
+### RED
+
+Added three Planner interactions before changing production code, then ran:
+
+```text
+npm test -- tests/components/planner.test.tsx
+Test Files 1 failed (1)
+Tests 3 failed | 8 passed (11)
+```
+
+The failures reproduced each reported mismatch exactly:
+
+- `min=10`, `max=5`, and current units `0`: range received `0`, expected `10`.
+- Numeric target `999` with effective maximum `250`: numeric input received `999`, expected `250`.
+- Numeric target `14` with step `10`: numeric input received `14`, expected `10`.
+
+### GREEN
+
+Implemented one `normalizeUnits` helper, used by slider-constraint, numeric-target, and range-target handlers. The helper clamps to the effective bounds and snaps to a positive step anchored at the effective minimum. Constraint edits preserve the exact stored slider `min`, `max`, and `step`; only the selected horizon's `units` target is normalized. The numeric target now exposes the same `min`, effective `max`, and positive `step` attributes as the range. All normalization happens in event handlers, so no render-correction effect or loop was introduced.
+
+```text
+npm test -- tests/components/planner.test.tsx
+Test Files 1 passed (1)
+Tests 11 passed (11)
+
+npm test -- tests/components/planner.test.tsx tests/components/canvas.test.tsx tests/unit
+Test Files 6 passed (6)
+Tests 35 passed (35)
+
+npx tsc --noEmit --incremental false
+exit 0
+
+npm run lint
+exit 0, no findings
+
+npm run build
+Compiled successfully
+TypeScript finished successfully
+/planner statically prerendered
+exit 0
+```
+
+Chromium spot checks at 1440x1000 and 390x844 confirmed the numeric target remains aligned beside the range on desktop and stacks cleanly on mobile. Temporary screenshots were removed after inspection.
