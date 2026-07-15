@@ -37,9 +37,9 @@ describe("Canvas page", () => {
       "utf8",
     );
 
-    expect(css).toMatch(/\.action\s*\{[^}]*color:\s*var\(--ink\)/s);
+    expect(css).toMatch(/\.action\s*\{[^}]*color:\s*var\(--ink\)/);
     expect(css).toMatch(
-      /\.value::before,\s*\.value li,\s*\.value h2\s*\{[^}]*color:\s*var\(--ink\)/s,
+      /\.value::before,\s*\.value li,\s*\.value h2\s*\{[^}]*color:\s*var\(--ink\)/,
     );
   });
 
