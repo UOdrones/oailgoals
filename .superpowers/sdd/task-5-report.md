@@ -173,3 +173,47 @@ exit 0
 ```
 
 Chromium spot checks at 1440x1000 and 390x844 confirmed no responsive layout regression. Temporary screenshots were removed after inspection.
+
+## Fractional-step follow-up
+
+### RED
+
+Added a focused pure-helper suite for the reported fractional boundary plus ordinary on-step and off-step behavior, then ran:
+
+```text
+npm test -- tests/unit/normalize-units.test.ts
+Test Files 1 failed (1)
+Tests 1 failed | 2 passed (3)
+```
+
+The boundary regression reproduced exactly: with `min=0`, `max=0.7`, and `step=0.1`, an above-max target normalized to `0.6` instead of the valid final step `0.7`. Existing ordinary fractional cases (`0.1`, `0.3`, `0.7`, `0.34`, and `0.36`) behaved correctly during RED.
+
+### GREEN
+
+Replaced the absolute `Number.EPSILON` addition with a tolerance scaled to the magnitude of the maximum step ratio. This corrects floating-point underflow immediately below an integer step count without changing the bounded step-index algorithm. The existing 12-decimal output normalization continues to prevent visible floating artifacts.
+
+```text
+npm test -- tests/unit/normalize-units.test.ts
+Test Files 1 passed (1)
+Tests 3 passed (3)
+
+npm test -- tests/unit/normalize-units.test.ts tests/unit/reducer.test.ts tests/components/planner.test.tsx
+Test Files 3 passed (3)
+Tests 24 passed (24)
+
+npm test
+Test Files 8 passed (8)
+Tests 43 passed (43)
+
+npx tsc --noEmit --incremental false
+exit 0
+
+npm run lint
+exit 0, no findings
+
+npm run build
+Compiled successfully
+TypeScript finished successfully
+/planner statically prerendered
+exit 0
+```
