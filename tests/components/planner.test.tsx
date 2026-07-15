@@ -1,0 +1,166 @@
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { Planner } from "@/components/planner/planner";
+import { DEFAULT_STATE } from "@/lib/planner/defaults";
+import { STORAGE_KEY } from "@/lib/planner/storage";
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("Planner", () => {
+  it("calculates portfolio revenue from product assumptions and changes horizons", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    await user.selectOptions(
+      screen.getByLabelText("Edge Operator revenue mode"),
+      "calculated",
+    );
+    await user.clear(screen.getByLabelText("Edge Operator monthly price"));
+    await user.type(screen.getByLabelText("Edge Operator monthly price"), "2500");
+    await user.clear(screen.getByLabelText("Edge Operator 3 month sites target"));
+    await user.type(screen.getByLabelText("Edge Operator 3 month sites target"), "5");
+
+    expect(screen.getByText("$12,500", { selector: "[data-total='mrr']" })).toBeInTheDocument();
+    expect(screen.getByText("$150,000", { selector: "[data-total='arr']" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "6 months" }));
+    expect(screen.getByRole("button", { name: "6 months" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("heading", { name: /6 month projection/i })).toBeInTheDocument();
+  });
+
+  it("uses the selected horizon manual MRR while retaining unit-based one-time revenue", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    await user.selectOptions(screen.getByLabelText("Operra revenue mode"), "manual");
+    await user.clear(screen.getByLabelText("Operra 3 month manual MRR"));
+    await user.type(screen.getByLabelText("Operra 3 month manual MRR"), "9000");
+    await user.clear(screen.getByLabelText("Operra one-time fee"));
+    await user.type(screen.getByLabelText("Operra one-time fee"), "400");
+    await user.clear(screen.getByLabelText("Operra 3 month projects target"));
+    await user.type(screen.getByLabelText("Operra 3 month projects target"), "3");
+
+    const summary = screen.getByRole("region", { name: "Portfolio projection" });
+    expect(within(summary).getByText("$9,000", { selector: "[data-total='mrr']" })).toBeInTheDocument();
+    expect(within(summary).getByText("$1,200", { selector: "[data-total='one-time']" })).toBeInTheDocument();
+  });
+
+  it("edits product identity, custom unit labels, and slider settings accessibly", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    const nameInput = screen.getByLabelText("FieldSafe product name");
+    await user.clear(nameInput);
+    await user.type(nameInput, "Safe Voice");
+    await user.clear(screen.getByLabelText("FieldSafe product description"));
+    await user.type(screen.getByLabelText("FieldSafe product description"), "Crew safety planning");
+    await user.clear(screen.getByLabelText("FieldSafe unit label"));
+    await user.type(screen.getByLabelText("FieldSafe unit label"), "crews");
+    await user.clear(screen.getByLabelText("FieldSafe slider minimum"));
+    await user.type(screen.getByLabelText("FieldSafe slider minimum"), "10");
+    await user.clear(screen.getByLabelText("FieldSafe slider maximum"));
+    await user.type(screen.getByLabelText("FieldSafe slider maximum"), "5");
+    await user.clear(screen.getByLabelText("FieldSafe slider step"));
+    await user.type(screen.getByLabelText("FieldSafe slider step"), "2");
+
+    const range = screen.getByLabelText("FieldSafe 3 month crews target slider");
+    expect(range).toHaveAttribute("min", "10");
+    expect(range).toHaveAttribute("max", "10");
+    expect(range).toHaveAttribute("step", "2");
+    expect(screen.getByLabelText("FieldSafe 3 month crews target")).toBeInTheDocument();
+  });
+
+  it("edits product and company roadmap milestones and statuses for the selected horizon", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    await user.clear(screen.getByLabelText("Company 3 month milestone"));
+    await user.type(screen.getByLabelText("Company 3 month milestone"), "Close design partners");
+    await user.selectOptions(screen.getByLabelText("Company 3 month status"), "in-progress");
+    await user.clear(screen.getByLabelText("Edge Operator 3 month milestone"));
+    await user.type(screen.getByLabelText("Edge Operator 3 month milestone"), "Validate alerts");
+    await user.selectOptions(screen.getByLabelText("Edge Operator 3 month status"), "at-risk");
+
+    expect(screen.getByLabelText("Company 3 month status")).toHaveValue("in-progress");
+    expect(screen.getByLabelText("Edge Operator 3 month status")).toHaveValue("at-risk");
+  });
+
+  it("hydrates stored state before autosaving and preserves its selected horizon", async () => {
+    const stored = structuredClone(DEFAULT_STATE);
+    stored.selectedHorizon = 12;
+    stored.products[0].monthlyPrice = 1750;
+    stored.products[0].goals[12].units = 4;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+
+    render(<Planner />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "12 months" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+    });
+    expect(screen.getByLabelText("Edge Operator monthly price")).toHaveValue(1750);
+    expect(screen.getByText("$7,000", { selector: "[data-total='mrr']" })).toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}").selectedHorizon).toBe(12);
+  });
+
+  it("autosaves edits and reports successful local persistence", async () => {
+    const user = userEvent.setup();
+    render(<Planner />);
+
+    await user.clear(screen.getByLabelText("Edge Operator monthly price"));
+    await user.type(screen.getByLabelText("Edge Operator monthly price"), "99");
+
+    await waitFor(() => {
+      expect(screen.getByText("Saved locally")).toBeInTheDocument();
+      expect(
+        JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}").products[0].monthlyPrice,
+      ).toBe(99);
+    });
+  });
+
+  it("requires confirmation before resetting the current release defaults", async () => {
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    render(<Planner />);
+
+    await user.clear(screen.getByLabelText("Edge Operator monthly price"));
+    await user.type(screen.getByLabelText("Edge Operator monthly price"), "500");
+    await user.click(screen.getByRole("button", { name: "Reset plan" }));
+    expect(screen.getByLabelText("Edge Operator monthly price")).toHaveValue(500);
+
+    await user.click(screen.getByRole("button", { name: "Reset plan" }));
+    expect(screen.getByLabelText("Edge Operator monthly price")).toHaveValue(0);
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("Plan reset")).toBeInTheDocument();
+  });
+
+  it("exposes every fixed product field with deterministic labels", () => {
+    render(<Planner />);
+
+    for (const name of ["Edge Operator", "Operra", "FieldSafe"]) {
+      expect(screen.getByLabelText(`${name} product name`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} product description`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} revenue mode`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} unit label`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} monthly price`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} one-time fee`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} slider minimum`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} slider maximum`)).toBeInTheDocument();
+      expect(screen.getByLabelText(`${name} slider step`)).toBeInTheDocument();
+    }
+  });
+});

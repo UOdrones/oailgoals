@@ -1,0 +1,376 @@
+.page {
+  background:
+    linear-gradient(115deg, rgb(0 134 191 / 8%), transparent 38rem),
+    var(--ink);
+  min-height: 100vh;
+}
+
+.headerAction,
+.saveLine button {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--white);
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  padding: 0.72rem 0.9rem;
+  text-transform: uppercase;
+}
+
+.headerAction:hover,
+.saveLine button:hover {
+  border-color: var(--blue);
+  color: var(--blue-light);
+}
+
+.intro {
+  align-items: end;
+  display: grid;
+  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.44fr);
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: 4rem 3rem 2.75rem;
+}
+
+.eyebrow,
+.sequence {
+  color: var(--blue-light);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.21em;
+  margin: 0 0 0.7rem;
+  text-transform: uppercase;
+}
+
+.intro h1 {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.5rem, 5vw, 5.25rem);
+  letter-spacing: -0.065em;
+  line-height: 0.92;
+  margin: 0;
+  max-width: 12ch;
+}
+
+.intro h1 span { color: var(--blue); }
+
+.introUtility > p,
+.sectionHeading > p:last-child {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.saveLine {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+
+.saveLine span {
+  color: var(--blue-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.horizons {
+  align-items: center;
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: 0 3rem;
+}
+
+.horizons > span {
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.horizons > div { display: flex; }
+
+.horizons button {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  min-width: 7rem;
+  padding: 1.15rem 1rem;
+  text-transform: uppercase;
+}
+
+.horizons button:last-child { border-right: 1px solid var(--line); }
+
+.horizons button[aria-pressed="true"] {
+  background: var(--blue);
+  color: var(--ink);
+}
+
+.workspace {
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: 0 3rem 3rem;
+}
+
+.projection,
+.products,
+.roadmap {
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding: 2rem;
+}
+
+.sectionHeading {
+  display: grid;
+  gap: 0.5rem 2rem;
+  grid-template-columns: minmax(16rem, 0.45fr) minmax(20rem, 1fr);
+  margin-bottom: 2rem;
+}
+
+.sectionHeading .sequence { grid-column: 1 / -1; }
+
+.sectionHeading h2,
+.productHeading h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 2.15rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.projectionTable { border-top: 1px solid var(--line); }
+
+.projectionRow,
+.portfolioTotal {
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(12rem, 1.5fr) repeat(3, minmax(7rem, 1fr));
+  padding: 0.95rem 0;
+}
+
+.projectionRow > span:not(:first-child),
+.portfolioTotal > span { text-align: right; }
+
+.projectionLabels {
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.portfolioTotal {
+  background: var(--blue);
+  border: 0;
+  color: var(--ink);
+  padding: 1.2rem 1rem;
+}
+
+.portfolioTotal span { display: grid; gap: 0.2rem; }
+.portfolioTotal small { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.portfolioTotal b { font-family: var(--font-display), sans-serif; font-size: clamp(1.1rem, 2vw, 1.65rem); }
+
+.product {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(12rem, 0.65fr) minmax(24rem, 2fr);
+  padding: 2rem 0;
+}
+
+.product:last-child { padding-bottom: 0; }
+.productHeading { min-width: 0; }
+.productHeading h2 { overflow-wrap: anywhere; }
+
+.identityGrid,
+.assumptions,
+.targetEditor { grid-column: 2; }
+
+.identityGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(10rem, 0.65fr) minmax(16rem, 1.35fr);
+}
+
+.wideField { grid-column: 2; }
+
+.assumptions,
+.targetEditor {
+  border: 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 1.5rem 0 0;
+}
+
+.assumptions legend,
+.targetEditor legend {
+  color: var(--blue-light);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  padding: 0 0.75rem 0 0;
+  text-transform: uppercase;
+}
+
+.product label,
+.roadmap label {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.product label > span,
+.roadmap label > span {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.product input:not([type="range"]),
+.product select,
+.product textarea,
+.roadmap select,
+.roadmap textarea {
+  background: #061219;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--white);
+  min-width: 0;
+  padding: 0.75rem;
+  width: 100%;
+}
+
+.product textarea,
+.roadmap textarea { line-height: 1.45; resize: vertical; }
+
+.sliderSettings {
+  display: grid;
+  gap: 1rem;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.targetControl {
+  align-items: end;
+  display: grid;
+  gap: 1.5rem;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr minmax(8rem, 0.2fr);
+}
+
+.range { accent-color: var(--blue); margin: 0 0 1rem; width: 100%; }
+.manualMrr { grid-column: 4; }
+
+.milestoneRow {
+  align-items: start;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(10rem, 0.45fr) minmax(22rem, 1.5fr) minmax(10rem, 0.4fr);
+  padding: 1.25rem 0;
+}
+
+.milestoneName {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding-top: 1.45rem;
+  text-transform: uppercase;
+}
+
+.disclaimer {
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: 0 3rem 3rem;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .intro {
+    display: block;
+    padding: 3rem 1.25rem 2rem;
+  }
+
+  .introUtility { margin-top: 1.75rem; }
+
+  .horizons {
+    align-items: stretch;
+    display: block;
+    overflow-x: auto;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .horizons > span { display: block; padding: 0.7rem 1.25rem 0; }
+  .horizons > div { min-width: max-content; width: 100%; }
+  .horizons button { flex: 1; min-width: 6rem; padding: 0.9rem 0.7rem; }
+  .workspace { padding: 0 1.25rem 2rem; }
+  .projection, .products, .roadmap { padding: 1.5rem 1rem; }
+
+  .sectionHeading,
+  .product,
+  .identityGrid,
+  .assumptions,
+  .targetEditor,
+  .targetControl,
+  .milestoneRow {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .identityGrid,
+  .assumptions,
+  .targetEditor,
+  .wideField,
+  .manualMrr { grid-column: 1; }
+
+  .product { gap: 1.25rem; }
+  .projectionTable { overflow-x: auto; }
+  .projectionRow, .portfolioTotal { grid-template-columns: minmax(8rem, 1.4fr) repeat(3, minmax(6rem, 1fr)); min-width: 31rem; }
+  .sliderSettings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .milestoneName { padding-top: 0; }
+  .disclaimer { padding: 0 1.25rem 2rem; }
+}
+
+@media print {
+  .headerAction,
+  .saveLine,
+  .horizons { display: none; }
+
+  .page { background: #fff; color: #000; }
+  .intro { padding-top: 1rem; }
+  .product input, .product select, .product textarea, .roadmap select, .roadmap textarea {
+    border-color: #aaa;
+    color: #000;
+  }
+}
