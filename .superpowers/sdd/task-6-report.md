@@ -72,3 +72,28 @@
 - `npm exec tsc -- --noEmit`: passed.
 - `npm run lint`: passed.
 - `npm run build`: passed with the previously documented workspace-root warning only.
+
+## Final date coherence fix
+
+### RED
+
+- Added the timezone-boundary regression before implementation using `2026-07-16T00:30:00Z` and `America/Chicago`.
+- Focused print/date run failed exactly because visible text was `July 15, 2026` while the machine value was `dateTime="2026-07-16"`.
+
+### GREEN
+
+- Added pure `formatReportDate(date, timeZone)` projection using explicit, identical IANA timezone inputs for `Intl.DateTimeFormat.format()` and `formatToParts()`.
+- The mounted report captures one `Date`, resolves the browser timezone, falls back to UTC only when timezone discovery is unavailable, and derives both outputs through the helper.
+- The hydration-stable `Report date pending` server placeholder remains unchanged.
+- Focused print/date tests: 9/9 passed.
+- Focused print/date + Planner tests: 23/23 passed.
+
+### QA
+
+- Full suite: 52/52 tests passed across 9 files.
+- `npm exec tsc -- --noEmit`: passed.
+- `npm run lint`: passed.
+- `npm run build`: passed with the existing workspace-root warning only.
+- Browser spot check reported `America/Chicago`, visible `July 15, 2026`, and `dateTime="2026-07-15"`.
+- Planner PDF remains 3 portrait Letter pages; the inspected first page contains the coherent mounted date with no placeholder or clipping.
+- The only browser console error was the existing unrelated `/favicon.ico` 404.

@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/format";
 import { projectPortfolio, projectProduct } from "@/lib/planner/calculations";
 import { DEFAULT_STATE } from "@/lib/planner/defaults";
 import { plannerReducer } from "@/lib/planner/reducer";
+import { formatReportDate, type ReportDate } from "@/lib/planner/report-date";
 import { loadPlannerState, savePlannerState } from "@/lib/planner/storage";
 import { HORIZONS, type MilestoneStatus, type PlannerState } from "@/lib/planner/types";
 
@@ -26,7 +27,7 @@ const statusLabel: Record<MilestoneStatus, string> = {
 };
 
 function PlannerPrintReport({ state }: { state: PlannerState }) {
-  const [reportDate, setReportDate] = useState<{ dateTime: string; label: string } | null>(null);
+  const [reportDate, setReportDate] = useState<ReportDate | null>(null);
   const selectedPortfolio = projectPortfolio(state.products, state.selectedHorizon);
   const selectedCompany = state.companyMilestones[state.selectedHorizon];
   const horizonProjections = HORIZONS.map((horizon) => ({
@@ -40,14 +41,13 @@ function PlannerPrintReport({ state }: { state: PlannerState }) {
 
   useEffect(() => {
     const currentDate = new Date();
-    const mountedDate = {
-      dateTime: currentDate.toISOString().slice(0, 10),
-      label: new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      }).format(currentDate),
-    };
+    let timeZone = "UTC";
+    try {
+      timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch {
+      // UTC keeps the report available if timezone discovery is unavailable.
+    }
+    const mountedDate = formatReportDate(currentDate, timeZone);
     let active = true;
     queueMicrotask(() => {
       if (active) setReportDate(mountedDate);

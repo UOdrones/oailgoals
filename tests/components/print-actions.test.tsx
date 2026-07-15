@@ -83,6 +83,22 @@ describe("PDF export actions", () => {
 });
 
 describe("Planner print report", () => {
+  it("uses one local calendar date for the visible and machine-readable report date", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-16T00:30:00.000Z"));
+    const runtimeOptions = new Intl.DateTimeFormat().resolvedOptions();
+    vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue({
+      ...runtimeOptions,
+      timeZone: "America/Chicago",
+    });
+
+    render(<Planner />);
+    await act(async () => vi.runAllTicks());
+
+    const reportDate = screen.getByText("July 15, 2026");
+    expect(reportDate).toHaveAttribute("dateTime", "2026-07-15");
+  });
+
   it("renders a stable server placeholder before mounting one coherent report date", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2030-01-02T18:30:00.000Z"));
