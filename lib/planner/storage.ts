@@ -1,19 +1,105 @@
 import { DEFAULT_STATE } from "./defaults";
-import type { PlannerState } from "./types";
+import { HORIZONS } from "./types";
+import type {
+  HorizonGoal,
+  MilestoneStatus,
+  PlannerState,
+  Product,
+} from "./types";
 
 export const STORAGE_KEY = "oailgoals:planner:v1";
+
+const PRODUCT_IDS: Product["id"][] = ["edge-operator", "operra", "fieldsafe"];
+const MILESTONE_STATUSES: MilestoneStatus[] = [
+  "not-started",
+  "in-progress",
+  "achieved",
+  "at-risk",
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isMilestoneStatus(value: unknown): value is MilestoneStatus {
+  return MILESTONE_STATUSES.some((status) => status === value);
+}
+
+function isHorizonGoal(value: unknown): value is HorizonGoal {
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.units) &&
+    isFiniteNumber(value.manualMrr) &&
+    typeof value.milestone === "string" &&
+    isMilestoneStatus(value.status)
+  );
+}
+
+function isProduct(value: unknown): value is Product {
+  if (!isRecord(value) || !PRODUCT_IDS.some((id) => id === value.id)) return false;
+  const slider = value.slider;
+  const goals = value.goals;
+  if (
+    typeof value.name !== "string" ||
+    typeof value.description !== "string" ||
+    typeof value.unitLabel !== "string" ||
+    (value.revenueMode !== "calculated" && value.revenueMode !== "manual") ||
+    !isFiniteNumber(value.monthlyPrice) ||
+    !isFiniteNumber(value.oneTimeFee) ||
+    !isRecord(slider) ||
+    !isFiniteNumber(slider.min) ||
+    !isFiniteNumber(slider.max) ||
+    !isFiniteNumber(slider.step) ||
+    !isRecord(goals)
+  ) {
+    return false;
+  }
+
+  return HORIZONS.every((horizon) => isHorizonGoal(goals[horizon]));
+}
+
+function isPlannerState(value: unknown): value is PlannerState {
+  if (!isRecord(value)) return false;
+  const companyMilestones = value.companyMilestones;
+  if (
+    value.version !== 1 ||
+    !HORIZONS.some((horizon) => horizon === value.selectedHorizon) ||
+    !isRecord(companyMilestones) ||
+    !Array.isArray(value.products) ||
+    value.products.length !== PRODUCT_IDS.length ||
+    !value.products.every(isProduct)
+  ) {
+    return false;
+  }
+
+  const hasValidCompanyMilestones = HORIZONS.every((horizon) => {
+    const milestone = companyMilestones[horizon];
+    return (
+      isRecord(milestone) &&
+      typeof milestone.milestone === "string" &&
+      isMilestoneStatus(milestone.status)
+    );
+  });
+  const productIds = new Set(value.products.map((product) => product.id));
+
+  return (
+    hasValidCompanyMilestones &&
+    productIds.size === PRODUCT_IDS.length &&
+    PRODUCT_IDS.every((id) => productIds.has(id))
+  );
+}
 
 export function loadPlannerState(storage: Pick<Storage, "getItem">): PlannerState {
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
 
-    const parsed = JSON.parse(raw) as PlannerState;
-    if (parsed.version !== 1 || !Array.isArray(parsed.products) || parsed.products.length !== 3) {
-      return structuredClone(DEFAULT_STATE);
-    }
-
-    return parsed;
+    const parsed: unknown = JSON.parse(raw);
+    return isPlannerState(parsed) ? parsed : structuredClone(DEFAULT_STATE);
   } catch {
     return structuredClone(DEFAULT_STATE);
   }

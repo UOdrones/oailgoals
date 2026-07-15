@@ -44,6 +44,34 @@ describe("planner storage", () => {
     expect(loadPlannerState(storageWithMissingProducts)).toEqual(DEFAULT_STATE);
   });
 
+  it("returns the default state for three products with duplicate and unknown IDs", () => {
+    const productsWithInvalidIds = DEFAULT_STATE.products.map((product, index) => ({
+      ...product,
+      id: index < 2 ? "operra" : "unknown-product",
+    }));
+    const storageWithInvalidProductIds = readableStorage(
+      JSON.stringify({ ...DEFAULT_STATE, products: productsWithInvalidIds }),
+    );
+
+    expect(loadPlannerState(storageWithInvalidProductIds)).toEqual(DEFAULT_STATE);
+  });
+
+  it("returns the default state when a product is missing required fields and goals", () => {
+    const incompleteProduct = structuredClone(
+      DEFAULT_STATE.products[0],
+    ) as unknown as Record<string, unknown>;
+    delete incompleteProduct.name;
+    delete (incompleteProduct.goals as Record<string, unknown>)["24"];
+    const storageWithIncompleteProduct = readableStorage(
+      JSON.stringify({
+        ...DEFAULT_STATE,
+        products: [incompleteProduct, ...DEFAULT_STATE.products.slice(1)],
+      }),
+    );
+
+    expect(loadPlannerState(storageWithIncompleteProduct)).toEqual(DEFAULT_STATE);
+  });
+
   it("returns the default state when storage access throws", () => {
     const unavailableStorage: Pick<Storage, "getItem"> = {
       getItem: () => {
