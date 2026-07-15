@@ -26,6 +26,7 @@ const statusLabel: Record<MilestoneStatus, string> = {
 };
 
 function PlannerPrintReport({ state }: { state: PlannerState }) {
+  const [reportDate, setReportDate] = useState<{ dateTime: string; label: string } | null>(null);
   const selectedPortfolio = projectPortfolio(state.products, state.selectedHorizon);
   const selectedCompany = state.companyMilestones[state.selectedHorizon];
   const horizonProjections = HORIZONS.map((horizon) => ({
@@ -36,11 +37,25 @@ function PlannerPrintReport({ state }: { state: PlannerState }) {
     })),
     portfolio: projectPortfolio(state.products, horizon),
   }));
-  const reportDate = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date());
+
+  useEffect(() => {
+    const currentDate = new Date();
+    const mountedDate = {
+      dateTime: currentDate.toISOString().slice(0, 10),
+      label: new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }).format(currentDate),
+    };
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setReportDate(mountedDate);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className={styles.printReport} aria-label="OAIL plan print report">
@@ -49,7 +64,11 @@ function PlannerPrintReport({ state }: { state: PlannerState }) {
           <p>OAIL.AI / EXECUTION TARGETS</p>
           <h1>OAIL operating plan</h1>
         </div>
-        <time dateTime={new Date().toISOString().slice(0, 10)}>{reportDate}</time>
+        {reportDate ? (
+          <time dateTime={reportDate.dateTime}>{reportDate.label}</time>
+        ) : (
+          <time>Report date pending</time>
+        )}
       </header>
 
       <section className={styles.printSummary} aria-labelledby="print-summary-heading">

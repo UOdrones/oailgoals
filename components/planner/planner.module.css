@@ -327,7 +327,6 @@
   .horizons {
     align-items: stretch;
     display: block;
-    overflow-x: auto;
     padding: 0;
     position: sticky;
     top: 0;
@@ -335,8 +334,17 @@
   }
 
   .horizons > span { display: block; padding: 0.7rem 1.25rem 0; }
-  .horizons > div { min-width: max-content; width: 100%; }
-  .horizons button { flex: 1; min-width: 6rem; padding: 0.9rem 0.7rem; }
+  .horizons > div {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-width: 0;
+    width: 100%;
+  }
+  .horizons button {
+    font-size: 0.68rem;
+    min-width: 0;
+    padding: 0.9rem 0.15rem;
+  }
   .workspace { padding: 0 1.25rem 2rem; }
   .projection, .products, .roadmap { padding: 1.5rem 1rem; }
 

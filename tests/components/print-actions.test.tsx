@@ -1,6 +1,8 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +16,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -59,9 +62,51 @@ describe("PDF export actions", () => {
       /@media print\s*\{[^}]*(?:html,\s*body|html\s*,\s*body)\s*\{[^}]*background:\s*#fff/,
     );
   });
+
+  it("fits all four mobile horizon controls without an internal scroller", () => {
+    const plannerCss = readFileSync(
+      resolve(process.cwd(), "components/planner/planner.module.css"),
+      "utf8",
+    );
+    const mobileCss = plannerCss.slice(
+      plannerCss.indexOf("@media (max-width: 760px)"),
+      plannerCss.indexOf("@page planner"),
+    );
+
+    expect(mobileCss).not.toMatch(/\.horizons\s*\{[^}]*overflow-x:\s*auto/);
+    expect(mobileCss).not.toMatch(/\.horizons\s*>\s*div\s*\{[^}]*min-width:\s*max-content/);
+    expect(mobileCss).toMatch(
+      /\.horizons\s*>\s*div\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/,
+    );
+    expect(mobileCss).toMatch(/\.horizons button\s*\{[^}]*min-width:\s*0/);
+  });
 });
 
 describe("Planner print report", () => {
+  it("renders a stable server placeholder before mounting one coherent report date", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2030-01-02T18:30:00.000Z"));
+
+    const serverMarkup = renderToString(<Planner />);
+    expect(serverMarkup).toContain("Report date pending");
+    expect(serverMarkup).not.toContain("January 2, 2030");
+
+    const container = document.createElement("div");
+    container.innerHTML = serverMarkup;
+    document.body.append(container);
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    await act(async () => {
+      root = hydrateRoot(container, <Planner />);
+      vi.runAllTicks();
+    });
+
+    const reportDate = within(container).getByText("January 2, 2030");
+    expect(reportDate).toHaveAttribute("dateTime", "2030-01-02");
+
+    await act(async () => root?.unmount());
+    container.remove();
+  });
+
   it("includes the exact planning assumptions disclaimer", () => {
     render(<Planner />);
 

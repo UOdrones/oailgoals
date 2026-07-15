@@ -46,3 +46,29 @@
 ## Concerns
 
 - The production build reports an existing workspace-root inference warning because lockfiles exist both above and inside the worktree; it does not affect compilation or generated routes.
+
+## Review fixes: mobile horizons and deterministic print date
+
+### RED
+
+- Added a mobile horizon CSS regression assertion before implementation. Focused print run failed because the 760px media query still used `overflow-x: auto`, `min-width: max-content`, and 6rem button minimums.
+- Added a server-render/mounted-date component test before implementation. Focused print run failed because server markup rendered the live date instead of the stable `Report date pending` placeholder.
+
+### GREEN
+
+- Replaced the mobile horizon scroller with four equal `minmax(0, 1fr)` grid tracks, zero-minimum buttons, and compact readable padding while preserving `position: sticky`.
+- The print report now starts with a hydration-stable placeholder, captures one `Date` after mount, and derives both visible label and `dateTime` from that same value.
+- Focused print tests: 8/8 passed.
+- Focused print + Planner tests: 22/22 passed.
+
+### QA
+
+- 320px browser check: document `scrollWidth/clientWidth` = 320/320; horizon `scrollWidth/clientWidth` = 320/320; sticky top = 0; all four button labels fit their client widths.
+- 360px browser check: document `scrollWidth/clientWidth` = 360/360; horizon `scrollWidth/clientWidth` = 360/360; sticky top = 0; all four button labels fit their client widths.
+- Screenshots at both widths show four readable horizon labels with no clipping or internal scroll.
+- Planner print spot check: 3 portrait Letter pages; first page shows the mounted date and no placeholder or clipping.
+- Browser console after reload: 0 errors and 0 warnings. An initial existing `/favicon.ico` 404 occurred before reload and is unrelated to Planner behavior.
+- Final full suite: 51/51 tests passed across 9 files.
+- `npm exec tsc -- --noEmit`: passed.
+- `npm run lint`: passed.
+- `npm run build`: passed with the previously documented workspace-root warning only.
