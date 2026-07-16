@@ -417,12 +417,10 @@
     padding-bottom: 3mm;
   }
 
-  .printHeader p {
-    color: #006c9b;
-    font-size: 6.5pt;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    margin: 0 0 1mm;
+  .printLogo {
+    aspect-ratio: 5 / 1;
+    margin-bottom: 1.5mm;
+    width: 34mm;
   }
 
   .printHeader h1 {
@@ -436,6 +434,30 @@
   }
 
   .printHeader time { color: #333; font-size: 7pt; }
+
+  .printWatermark {
+    bottom: 2mm;
+    height: 7mm;
+    opacity: 0.04;
+    pointer-events: none;
+    position: fixed;
+    right: 4mm;
+    width: 35mm;
+    z-index: 0;
+  }
+
+  .watermarkLogo {
+    height: 100%;
+    width: 100%;
+  }
+
+  .printHeader,
+  .printSummary,
+  .printSection,
+  .printDisclaimer {
+    position: relative;
+    z-index: 1;
+  }
 
   .printReport h2,
   .printReport h3 {

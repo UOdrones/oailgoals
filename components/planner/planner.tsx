@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer, useRef, useState } from "react";
 
+import { OailLogo } from "@/components/oail-logo";
 import { SiteHeader } from "@/components/site-header";
 import { formatCurrency } from "@/lib/format";
 import { projectPortfolio, projectProduct } from "@/lib/planner/calculations";
@@ -61,7 +62,9 @@ function PlannerPrintReport({ state }: { state: PlannerState }) {
     <section className={styles.printReport} aria-label="OAIL plan print report">
       <header className={styles.printHeader}>
         <div>
-          <p>OAIL.AI / EXECUTION TARGETS</p>
+          <div aria-hidden="true" data-testid="planner-print-logo">
+            <OailLogo className={styles.printLogo} decorative variant="blue" />
+          </div>
           <h1>OAIL operating plan</h1>
         </div>
         {reportDate ? (
@@ -70,6 +73,13 @@ function PlannerPrintReport({ state }: { state: PlannerState }) {
           <time>Report date pending</time>
         )}
       </header>
+      <div
+        aria-hidden="true"
+        className={styles.printWatermark}
+        data-testid="planner-print-watermark"
+      >
+        <OailLogo className={styles.watermarkLogo} decorative variant="blue" />
+      </div>
 
       <section className={styles.printSummary} aria-labelledby="print-summary-heading">
         <h2 id="print-summary-heading">Executive summary</h2>

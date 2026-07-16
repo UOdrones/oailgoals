@@ -165,7 +165,9 @@
 .costs { grid-area: costs; }
 .revenue { grid-area: revenue; }
 
-.printNote {
+.printBrand,
+.printNote,
+.printWatermark {
   display: none;
 }
 
@@ -230,6 +232,53 @@
     min-height: 0;
   }
 
+  .printBrand {
+    align-items: center;
+    border-bottom: 1.5pt solid #0086bf;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2.5mm;
+    padding-bottom: 2mm;
+  }
+
+  .printBrand span:last-child {
+    color: #333;
+    font-size: 7.5pt;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .printLogo {
+    aspect-ratio: 5 / 1;
+    width: 34mm;
+  }
+
+  .printBrand,
+  .intro,
+  .grid,
+  .printNote {
+    position: relative;
+    z-index: 1;
+  }
+
+  .printWatermark {
+    bottom: 8mm;
+    display: block;
+    height: 10mm;
+    opacity: 0.05;
+    pointer-events: none;
+    position: fixed;
+    right: 10mm;
+    width: 50mm;
+    z-index: 0;
+  }
+
+  .watermarkLogo {
+    height: 100%;
+    width: 100%;
+  }
+
   .intro {
     display: grid;
     gap: 1mm 6mm;
@@ -265,7 +314,7 @@
       "costs costs costs revenue revenue";
     grid-template-columns: repeat(5, minmax(0, 1fr));
     grid-template-rows: 1fr 1fr auto;
-    height: 242mm;
+    height: 232mm;
     max-width: none;
     padding: 0;
   }

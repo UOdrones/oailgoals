@@ -54,6 +54,31 @@ describe("PDF export actions", () => {
     expect(window.print).toHaveBeenCalledTimes(1);
   });
 
+  it("includes the official signature and decorative watermark in both print reports", () => {
+    render(<CanvasPage />);
+
+    expect(screen.getByTestId("canvas-print-logo")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(screen.getByTestId("canvas-print-watermark")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+
+    cleanup();
+    render(<Planner />);
+
+    expect(screen.getByTestId("planner-print-logo")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(screen.getByTestId("planner-print-watermark")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
   it("scopes Canvas and Planner to independent print page formats", () => {
     const canvasCss = readFileSync(
       resolve(process.cwd(), "components/canvas/canvas.module.css"),

@@ -76,11 +76,15 @@ test("both routes expose their dedicated non-interactive print views", async ({ 
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("heading", { name: "Value Proposition" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Export canvas PDF" })).toBeHidden();
+  await expect(page.getByTestId("canvas-print-logo")).toBeVisible();
+  await expect(page.getByTestId("canvas-print-watermark")).toBeVisible();
   await expect(page.getByText(/Source: OAIL Goals strategy design/i)).toBeVisible();
 
   await page.goto("/planner");
   await page.emulateMedia({ media: "print" });
   await expect(page.getByLabel("OAIL plan print report")).toBeVisible();
+  await expect(page.getByTestId("planner-print-logo")).toBeVisible();
+  await expect(page.getByTestId("planner-print-watermark")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Executive summary" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "All-horizon revenue projections" })).toBeVisible();
   await expect(page.getByLabel("OAIL plan print report").locator("input, select, textarea, button")).toHaveCount(0);
