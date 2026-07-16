@@ -1,0 +1,10 @@
+.frame {
+  display: inline-block;
+  overflow: hidden;
+  position: relative;
+}
+
+.frame img {
+  object-fit: cover;
+  object-position: center;
+}
