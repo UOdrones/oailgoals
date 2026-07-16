@@ -9,40 +9,64 @@
 }
 
 .wordmark {
-  color: var(--white);
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  align-items: center;
+  display: inline-flex;
+  justify-self: start;
   text-decoration: none;
 }
 
-.wordmark span {
-  color: var(--blue);
+.logo {
+  aspect-ratio: 5 / 1;
+  width: 9.5rem;
 }
 
 .nav {
   display: flex;
-  gap: 1.5rem;
+  gap: 0.6rem;
 }
 
 .nav a {
+  align-items: center;
+  border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  padding-block: 0.4rem;
+  display: inline-flex;
+  height: 2.35rem;
+  justify-content: center;
   text-decoration: none;
-  text-transform: uppercase;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  width: 2.35rem;
+}
+
+.nav svg {
+  fill: none;
+  height: 1rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  width: 1rem;
+}
+
+.nav rect {
+  fill: currentcolor;
+  stroke: none;
 }
 
 .nav a:hover,
 .nav a[aria-current="page"] {
+  border-color: var(--blue);
   color: var(--white);
 }
 
 .nav a[aria-current="page"] {
-  border-bottom: 2px solid var(--blue);
+  background: var(--blue);
+  color: var(--ink);
+}
+
+.wordmark:focus-visible,
+.nav a:focus-visible {
+  outline: 2px solid var(--blue-light);
+  outline-offset: 3px;
 }
 
 .action {
@@ -57,7 +81,11 @@
   }
 
   .nav {
-    gap: 1rem;
+    gap: 0.5rem;
+  }
+
+  .logo {
+    width: 8rem;
   }
 
   .action {

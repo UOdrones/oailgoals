@@ -7,8 +7,10 @@ test("root redirects and canvas links to planner", async ({ page }) => {
   const iconHref = await page.locator('link[rel~="icon"]').first().getAttribute("href");
   expect(iconHref).toBeTruthy();
   expect((await page.request.get(new URL(iconHref!, page.url()).toString())).ok()).toBe(true);
-  await page.getByRole("link", { name: /planner/i }).click();
+  await page.getByRole("link", { name: "Open goals planner" }).click();
   await expect(page).toHaveURL(/\/planner$/);
+  await page.getByRole("link", { name: "Open business model canvas" }).click();
+  await expect(page).toHaveURL(/\/canvas$/);
 });
 
 test("planner values persist in the browser", async ({ page }) => {

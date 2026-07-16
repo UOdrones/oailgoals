@@ -21,6 +21,21 @@ afterEach(() => {
 });
 
 describe("PDF export actions", () => {
+  it("uses the OAIL signature with accessible icon-only route navigation", () => {
+    render(<CanvasPage />);
+
+    expect(screen.getByRole("link", { name: "OAIL home" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Open business model canvas" }),
+    ).toHaveAttribute("title", "Business model canvas");
+    expect(screen.getByRole("link", { name: "Open goals planner" })).toHaveAttribute(
+      "title",
+      "Goals planner",
+    );
+    expect(screen.queryByRole("link", { name: /^Canvas$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Planner$/ })).not.toBeInTheDocument();
+  });
+
   it("opens the browser print dialog from the Canvas export action", async () => {
     const user = userEvent.setup();
     render(<CanvasPage />);
